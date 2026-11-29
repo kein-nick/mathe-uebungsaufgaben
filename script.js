@@ -872,7 +872,8 @@ function ensureClassLinkPanel() {
   panel.className = "class-link-panel";
   panel.innerHTML = `
     <p class="class-link-title">Link für die Tablets</p>
-    <p class="hint">Kopieren und in Apple Classroom bei Navigieren einfügen.</p>
+    <p class="hint">Kopieren und einfügen: in Apple Classroom bei „Navigieren“, oder auf eine Pinnwand wie TaskCards oder Padlet.</p>
+    <p class="hint">Den Link kannst du auch gezielt an einzelne Schüler schicken, damit sie genau diese Aufgaben üben.</p>
     <div class="class-link-row">
       <input id="class-link-input" type="text" readonly aria-label="Link für die Klasse" />
       <button type="button" class="pdf-btn" id="class-link-copy">Kopieren</button>
@@ -922,8 +923,8 @@ function prepareClassMode() {
   const hint = document.createElement("p");
   hint.id = "class-mode-hint";
   hint.className = "hint";
-  hint.textContent = "Danach den Link kopieren und in Apple Classroom bei Navigieren einfügen.";
-  createBtn.insertAdjacentElement("afterend", hint);
+  hint.textContent = "Danach entsteht ein Link für genau dieses Blatt. Den kopierst du in Apple Classroom bei „Navigieren“ oder setzt ihn auf eine Pinnwand, zum Beispiel TaskCards oder Padlet. Du kannst ihn auch gezielt an einzelne Schüler schicken, damit sie genau diese Aufgaben üben.";
+  createBtn.parentElement.append(hint);
 }
 
 function applySheetFlags(params) {

@@ -902,6 +902,12 @@ option:disabled {
   gap: 14px 18px;
 }
 
+#class-mode-hint {
+  flex: 1 0 100%;
+  margin: 0;
+  line-height: 1.45;
+}
+
 .task-item + .task-item .task {
   border-top: 1px dashed var(--line);
 }
