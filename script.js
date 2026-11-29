@@ -1215,6 +1215,19 @@ function initPageEntry() {
   const reihe = Number(params.get("reihe"));
   const hasTerm = termParam === 1 || termParam === 2;
   const sheetSeed = params.get("start");
+  if (!sheetSeed && params.get("unterricht") !== "1" && /\/klasse-[1-6]\/uebungen\/?$/.test(location.pathname)) {
+    let teacherStored = false;
+    try {
+      teacherStored = localStorage.getItem("mathe-lehrer") === "1";
+    } catch {
+      teacherStored = false;
+    }
+    if (teacherStored) {
+      params.set("unterricht", "1");
+      window.location.replace(`${location.pathname}?${params.toString()}${location.hash}`);
+      return;
+    }
+  }
   classMode = params.get("unterricht") === "1" && !sheetSeed;
 
   if (!lockedGrade && gradeFromUrl >= 1 && gradeFromUrl <= 6) {

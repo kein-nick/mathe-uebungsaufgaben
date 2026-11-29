@@ -113,6 +113,14 @@ const STRIPE_SUPPORT_URL = "https://buy.stripe.com/5kQfZacRsbVV6KBdkG1Jm00";
 // Neue Beiträge auch in news.js unter ARTICLES eintragen, sonst fehlt die Zahl am Menüpunkt Neu.
 const NEWS_ITEMS = [
   {
+    dateIso: "2026-11-29",
+    date: "29. November 2026",
+    title: "Schalter „Ich bin Lehrer“",
+    text: "Oben auf jeder Seite gibt es den Schalter „Ich bin Lehrer“. Eingeschaltet bleibt die Auswahl gespeichert, und die Klassenlinks führen in den Unterrichtsmodus. Nach „Blatt für die Klasse“ entsteht ein Link für alle Kinder. Den fügst du in Apple Classroom bei Navigieren ein.",
+    href: "/fuer-lehrkraefte",
+    linkLabel: "Hinweis für Lehrkräfte",
+  },
+  {
     dateIso: "2026-10-18",
     date: "18. Oktober 2026",
     title: "Mathearbeit vorbereiten: Lernplan bis zum Prüfungstag (Testphase)",
@@ -729,7 +737,7 @@ function renderPracticeJsonLd(grade) {
 function renderHeadAssets(cssPath = "/style.css") {
   const versionedCss = cssPath.includes("?")
     ? cssPath
-    : `${cssPath}${cssPath.includes("style.css") ? "?v=92" : ""}`;
+    : `${cssPath}${cssPath.includes("style.css") ? "?v=95" : ""}`;
   return `    <link rel="preload" href="/fonts/fraunces-latin.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="preload" href="/fonts/nunito-latin.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="preload" href="${versionedCss}" as="style" />
@@ -979,7 +987,7 @@ function extractInstallPrompt() {
 
 const installPromptHtml = extractInstallPrompt();
 
-const pwaScripts = `    <script defer src="/news.js?v=11"></script>
+const pwaScripts = `    <script defer src="/news.js?v=13"></script>
     <script defer src="/pwa.js"></script>
     <script>
       window.va =
@@ -1003,10 +1011,10 @@ function extractAppFragments() {
   const appDialogs = practiceTemplate.slice(dialogStart, scriptStart).trimEnd();
 
   const scripts = `    <script src="/topics.js?v=54"></script>
-    <script src="/script.js?v=90"></script>
+    <script src="/script.js?v=91"></script>
     <script src="/exam-plan.js?v=5"></script>
-    <script defer src="/news.js?v=11"></script>
-    <script defer src="/pwa.js?v=33"></script>
+    <script defer src="/news.js?v=13"></script>
+    <script defer src="/pwa.js?v=34"></script>
     <script>
       window.va =
         window.va ||

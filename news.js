@@ -1,6 +1,7 @@
 (function () {
   // Neueste Beiträge zuerst. Beim Ergänzen eines Eintrags in NEWS_ITEMS hier dieselbe id vorn anfügen.
   const ARTICLES = [
+    "lehrer-schalter",
     "deutsch-testen",
     "mathearbeit-lernplan",
     "uebertragszeile",
@@ -18,7 +19,8 @@
     "geteilt-sachaufgaben",
   ];
   const STORAGE_KEY = "mathe-news-read";
-  const CURRENT_VERSION = "2026-10-30-1";
+  const CURRENT_VERSION = "2026-11-29-1";
+  const PREVIOUS_VERSION = "2026-10-30-1";
   const link = document.querySelector(".site-header-news");
 
   if (!link) {
@@ -38,6 +40,9 @@
     }
     if (raw === CURRENT_VERSION) {
       return new Set(ARTICLES);
+    }
+    if (raw === PREVIOUS_VERSION) {
+      return new Set(ARTICLES.slice(1));
     }
     return new Set(ARTICLES.slice(2));
   }

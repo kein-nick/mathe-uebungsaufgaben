@@ -1,4 +1,117 @@
 (function () {
+  const TEACHER_KEY = "mathe-lehrer";
+
+  function teacherStored() {
+    try {
+      return localStorage.getItem(TEACHER_KEY) === "1";
+    } catch {
+      return false;
+    }
+  }
+
+  function storeTeacher(on) {
+    try {
+      if (on) localStorage.setItem(TEACHER_KEY, "1");
+      else localStorage.removeItem(TEACHER_KEY);
+    } catch {
+      /* Auswahl bleibt nur für diesen Seitenaufruf. */
+    }
+  }
+
+  function isPracticePage() {
+    return /\/klasse-[1-6]\/uebungen\/?$/.test(location.pathname);
+  }
+
+  function teacherHref(raw) {
+    let url;
+    try {
+      url = new URL(raw, location.origin);
+    } catch {
+      return null;
+    }
+    if (url.origin !== location.origin) return null;
+    const info = url.pathname.match(/^\/klasse-([1-6])\/?$/);
+    if (info) {
+      if (url.search) return null;
+      return `/klasse-${info[1]}/uebungen?unterricht=1`;
+    }
+    if (!/^\/klasse-[1-6]\/uebungen\/?$/.test(url.pathname)) return null;
+    url.searchParams.set("unterricht", "1");
+    const path = url.pathname.replace(/\/$/, "");
+    const query = url.searchParams.toString();
+    return path + (query ? `?${query}` : "") + url.hash;
+  }
+
+  function applyTeacherLinks(on) {
+    document.querySelectorAll("a[href]").forEach((anchor) => {
+      if (!anchor.dataset.plainHref) {
+        anchor.dataset.plainHref = anchor.getAttribute("href");
+      }
+      const plain = anchor.dataset.plainHref;
+      if (!on) {
+        anchor.setAttribute("href", plain);
+        return;
+      }
+      const next = teacherHref(plain);
+      if (next) anchor.setAttribute("href", next);
+    });
+  }
+
+  function openTeacherPage(on) {
+    const params = new URLSearchParams(location.search);
+    if (!isPracticePage() || params.has("start")) return false;
+    const hasMode = params.get("unterricht") === "1";
+    if (on === hasMode) return false;
+    if (on) params.set("unterricht", "1");
+    else params.delete("unterricht");
+    const query = params.toString();
+    location.assign(location.pathname + (query ? `?${query}` : "") + location.hash);
+    return true;
+  }
+
+  const params = new URLSearchParams(location.search);
+  if (params.has("start")) return;
+
+  let on = teacherStored();
+  if (params.get("unterricht") === "1") {
+    on = true;
+    storeTeacher(true);
+  }
+  if (on && isPracticePage() && params.get("unterricht") !== "1") {
+    params.set("unterricht", "1");
+    location.replace(`${location.pathname}?${params.toString()}${location.hash}`);
+    return;
+  }
+
+  const bar = document.createElement("div");
+  bar.className = "teacher-switch";
+  bar.innerHTML = `
+    <label class="teacher-switch-label">
+      <input id="teacher-switch-input" type="checkbox" />
+      <span class="teacher-switch-track" aria-hidden="true"><span class="teacher-switch-thumb"></span></span>
+      <span>Ich bin Lehrer</span>
+    </label>
+  `;
+  const header = document.querySelector(".site-header");
+  if (header) header.insertAdjacentElement("afterend", bar);
+  else document.body.prepend(bar);
+
+  const input = bar.querySelector("#teacher-switch-input");
+  function paint(active) {
+    input.checked = active;
+    bar.classList.toggle("is-on", active);
+    applyTeacherLinks(active);
+  }
+  paint(on);
+  input.addEventListener("change", () => {
+    const active = input.checked;
+    storeTeacher(active);
+    paint(active);
+    openTeacherPage(active);
+  });
+})();
+
+(function () {
   const DISMISS_KEY = "mathe-pwa-install-dismissed";
   const DISMISS_DAYS = 5;
   const SHOW_DELAY_MS = 2500;
