@@ -1,4 +1,4 @@
-const CACHE_NAME = "mathe-uebungsaufgaben-v148";
+const CACHE_NAME = "mathe-uebungsaufgaben-v151";
 
 const PRECACHE_URLS = [
   "/",

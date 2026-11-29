@@ -112,6 +112,101 @@
 })();
 
 (function () {
+  const THIS_SITE = "mathe-testen.de";
+  const MAX_GRADE = 6;
+  const SITES = {
+    "deutsch-testen.de": "deutsch-testen.de",
+    "www.deutsch-testen.de": "deutsch-testen.de",
+    "mathe-testen.de": "mathe-testen.de",
+    "www.mathe-testen.de": "mathe-testen.de",
+  };
+
+  if (new URLSearchParams(location.search).has("start")) return;
+
+  function readUrl(raw) {
+    const text = String(raw || "").trim();
+    if (!text) return null;
+    try {
+      return new URL(text);
+    } catch {
+      /* Der Text ist selbst keine Adresse. */
+    }
+    const match = text.match(/https?:\/\/[^\s<>"']+/i);
+    if (!match) return null;
+    try {
+      return new URL(match[0].replace(/[),.;]+$/, ""));
+    } catch {
+      return null;
+    }
+  }
+
+  function sheetPath(url) {
+    let path = url.pathname;
+    if (path.endsWith("/index.html")) path = path.slice(0, -"/index.html".length) || "/";
+    if (path.endsWith(".html")) path = path.slice(0, -".html".length);
+    if (path.length > 1 && path.endsWith("/")) path = path.slice(0, -1);
+    return path;
+  }
+
+  function checkLink(raw) {
+    const url = readUrl(raw);
+    if (!url || (url.protocol !== "http:" && url.protocol !== "https:")) {
+      return { message: "Link ungültig!" };
+    }
+    const site = SITES[url.hostname.toLowerCase()];
+    if (!site) return { message: "Link ungültig!" };
+    if (site !== THIS_SITE) {
+      return { message: `Link ungültig! Dieser Link ist für ${site}` };
+    }
+    const path = sheetPath(url);
+    const grade = Number((path.match(/^\/klasse-([1-9])\/uebungen$/) || [])[1]);
+    if (!grade || grade > MAX_GRADE || !url.searchParams.get("start")) {
+      return { message: "Link ungültig!" };
+    }
+    return { href: path + url.search + url.hash };
+  }
+
+  const panel = document.createElement("div");
+  panel.className = "teacher-link";
+  panel.innerHTML = `
+    <div class="teacher-link-inner">
+      <button type="button" class="teacher-link-open">Link von einem Lehrer erhalten?</button>
+      <form class="teacher-link-form" hidden>
+        <label>
+          Link einfügen
+          <input type="text" name="link" autocomplete="off" spellcheck="false" placeholder="https://…" />
+        </label>
+        <button type="submit">Aufgaben öffnen</button>
+        <p class="teacher-link-status" aria-live="polite"></p>
+      </form>
+    </div>
+  `;
+  const anchor = document.querySelector(".teacher-switch") || document.querySelector(".site-header");
+  if (anchor) anchor.insertAdjacentElement("afterend", panel);
+  else document.body.prepend(panel);
+
+  const openButton = panel.querySelector(".teacher-link-open");
+  const form = panel.querySelector("form");
+  const field = panel.querySelector("input");
+  const status = panel.querySelector(".teacher-link-status");
+  openButton.addEventListener("click", () => {
+    form.hidden = false;
+    openButton.hidden = true;
+    field.focus();
+  });
+  form.addEventListener("submit", (event) => {
+    event.preventDefault();
+    const result = checkLink(field.value);
+    if (result.href) {
+      status.textContent = "";
+      location.assign(result.href);
+      return;
+    }
+    status.textContent = result.message;
+  });
+})();
+
+(function () {
   const DISMISS_KEY = "mathe-pwa-install-dismissed";
   const DISMISS_DAYS = 5;
   const SHOW_DELAY_MS = 2500;
