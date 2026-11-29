@@ -988,11 +988,7 @@ function setBlockModeUi() {
   updateBlockModeSummary();
   updateTopicBlockControls();
   show(operationBlock);
-  if (selectedTopics().length) {
-    showCreateStep();
-  } else {
-    hideCreateStep();
-  }
+  syncCreateButton();
 }
 
 function scrollToNext(element, align = "reveal") {
@@ -1052,11 +1048,24 @@ function hideAds() {
   pageShell.classList.add("is-practicing");
 }
 
-function showCreateStep() {
+function syncCreateButton() {
+  if (!createBtn) {
+    return;
+  }
+  const ready = selectedTopics().length > 0;
+  createBtn.disabled = !ready;
   if (SHOW_ADS) {
-    show(adMidRow);
+    if (ready) {
+      show(adMidRow);
+    } else {
+      hide(adMidRow);
+    }
   }
   show(createBlock);
+}
+
+function showCreateStep() {
+  syncCreateButton();
 }
 
 function hideCreateStep() {
@@ -1462,11 +1471,7 @@ operationList.addEventListener("change", (event) => {
   }
   countdownMinutesDirty = false;
   syncCountdownPreset();
-  if (selectedTopics().length) {
-    showCreateStep();
-  } else {
-    hideCreateStep();
-  }
+  syncCreateButton();
   updateLargeMulSwitch();
 });
 
